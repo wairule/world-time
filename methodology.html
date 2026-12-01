@@ -133,10 +133,13 @@
         <article>
 
             <h1 class="text-2xl font-bold tracking-tight text-base-content mb-3">
-                How Europe Time maintains real‑time clock accuracy
+                How Europe Time maintains real-time clock accuracy
             </h1>
             <p class="text-sm leading-relaxed text-base-content/80 mb-8">
                 This page explains where the time data comes from, how offsets and DST are calculated, what the current EU policy status is, and what this tool deliberately does not do. It is maintained alongside the live clock at <a href="/" class="link link-primary hover:underline">europetime.net</a>.
+            </p>
+            <p class="text-sm leading-relaxed text-base-content/80 mb-8">
+                <strong>What "Europe time" means.</strong> The phrase is used loosely. In business correspondence it most often means Central European Time — UTC+1 in winter, UTC+2 in summer — because CET covers more people than any other European zone. On this site it always refers to the local clock of the zone named on each card: WET, CET or EET. When an invitation says "10:00 CET" in July, the sender usually means 10:00 CEST (UTC+2), not UTC+1. If precision matters, ask for the UTC offset explicitly.
             </p>
 
             <!-- 1. Time zone rules -->
@@ -156,6 +159,12 @@
                     <p>The displayed clock starts from your device's system time (JavaScript <code>Date.now()</code>). Device clocks are normally synchronized to UTC via <strong>NTP</strong>. Under typical network conditions, system clock accuracy is within tens of milliseconds of UTC — more than sufficient for scheduling purposes.</p>
                     <p>This is a browser-based clock, not an atomic-clock instrument. It does not claim sub-second traceability to a national metrology institute. If you need legally traceable time, use a certified time source.</p>
                     <p>The Time Travel slider adds or subtracts hours from the current instant and re-renders every zone; it does not change the underlying clock source.</p>
+                    <p><strong>What happens on a transition weekend.</strong> EU summer time starts and ends at 01:00 UTC, so the local clock changes at a different hour in each zone:</p>
+                    <ul>
+                        <li><strong>Spring (last Sunday in March):</strong> WET 01:00 → 02:00; CET 02:00 → 03:00; EET 03:00 → 04:00. One local hour does not exist — 02:00–02:59 is skipped in CET.</li>
+                        <li><strong>Autumn (last Sunday in October):</strong> WET 02:00 → 01:00; CET 03:00 → 02:00; EET 04:00 → 03:00. One local hour happens twice — 02:00–02:59 occurs twice in CET.</li>
+                    </ul>
+                    <p>Because the slider shifts the underlying UTC instant rather than adding hours to the wall clock, it never displays a local time that cannot exist and resolves the repeated hour correctly.</p>
                 </div>
             </section>
 
@@ -165,28 +174,41 @@
                 <div class="text-sm leading-relaxed text-base-content/80 prose-block">
                     <ul>
                         <li><strong>Current law:</strong> Directive 2000/84/EC remains in force. Summer time begins on the last Sunday of March at 01:00 UTC and ends on the last Sunday of October at 01:00 UTC.</li>
-                        <li><strong>2019:</strong> The European Parliament voted in favour of a proposal to end seasonal clock changes, conditional on Council agreement.</li>
+                        <li><strong>2019:</strong> The European Parliament voted in favor of a proposal to end seasonal clock changes, conditional on Council agreement.</li>
                         <li><strong>2021:</strong> The proposal stalled in the Council; member states could not agree on whether to keep permanent summer or permanent winter time.</li>
-                        <li><strong>2025–2026:</strong> The Commission signalled it might withdraw the proposal, but in March 2026 it still published transition dates through 2031. As of August 2026, the Council had reached no final decision.</li>
+                        <li><strong>2025–2026:</strong> The Commission commissioned further analysis in 2026, and on 18 March 2026 it published the confirmed transition dates through 2031. As of November 2026, the Council had reached no final decision.</li>
                         <li><strong>Practical implication:</strong> seasonal changes continue for the foreseeable future. This page applies the rules currently encoded in tzdata; it does not predict future legislation.</li>
-                        <li><strong>Non-EU exceptions:</strong> Iceland (UTC+0 year-round), Russia (UTC+3 year-round), Belarus (UTC+3 year-round), Turkey (UTC+3 year-round).</li>
+                        <li><strong>Non-EU exceptions:</strong> Iceland (UTC+0 year-round), Moscow in Russia (UTC+3 year-round), Belarus (UTC+3 year-round), Turkey (UTC+3 year-round).</li>
                     </ul>
+                    <p><strong>Sources.</strong> The current summer-time rules come from <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32000L0084" target="_blank" rel="noopener noreferrer" class="link link-primary hover:underline">Directive 2000/84/EC</a>. The confirmed dates for 2027–2031 were published by the European Commission in <a href="https://data.europa.eu/eli/C/2026/1660/oj" target="_blank" rel="noopener noreferrer" class="link link-primary hover:underline">Communication C/2026/1660</a> on 18 March 2026.</p>
+                    <p><strong>Confirmed transition dates (at 01:00 UTC):</strong></p>
+                    <ul>
+                        <li>2026: 29 March → 25 October</li>
+                        <li>2027: 28 March → 31 October</li>
+                        <li>2028: 26 March → 29 October</li>
+                        <li>2029: 25 March → 28 October</li>
+                        <li>2030: 31 March → 27 October</li>
+                        <li>2031: 30 March → 26 October</li>
+                    </ul>
+                    <p>Publication of dates through 2031 means the current system continues; it does not mean seasonal changes are permanent.</p>
                 </div>
             </section>
 
             <!-- 4. Beyond the three zones -->
             <section class="mb-8">
-                <h2 class="text-base font-bold text-base-content mb-2">4. Beyond the three zones</h2>
+                <h2 class="text-base font-bold text-base-content mb-2">4. Countries outside the three cards</h2>
                 <div class="text-sm leading-relaxed text-base-content/80 prose-block">
-                    <p>The homepage groups countries into three cards (WET/London, CET/Paris, EET/Bucharest). That grouping is a usability simplification, not a complete model of European time.</p>
+                    <p>This site is organised by country, not by city — because country names are what people actually search for. The three cards on the homepage cover most European business contacts, but a few countries need an explicit note:</p>
                     <ul>
-                        <li><strong>Iceland:</strong> <code>Atlantic/Reykjavik</code>, UTC+0 year-round, no DST.</li>
-                        <li><strong>UK, Ireland, Portugal:</strong> WET (UTC+0) in winter; UK and Ireland move to BST (UTC+1), Portugal to WEST (UTC+1) in summer.</li>
-                        <li><strong>Turkey:</strong> <code>Europe/Istanbul</code>, UTC+3 year-round since 2016, no seasonal change.</li>
-                        <li><strong>Russia:</strong> <code>Europe/Moscow</code>, UTC+3 year-round since 2014.</li>
-                        <li><strong>Belarus:</strong> <code>Europe/Minsk</code>, UTC+3 year-round.</li>
-                        <li><strong>Cyprus:</strong> the IANA zone is <code>Asia/Nicosia</code> (geographically in Asia), grouped on the homepage with the EET card. The zone name reflects IANA's geographic naming convention, not political geography.</li>
+                        <li><strong>Iceland:</strong> UTC+0 year-round, no daylight saving. IANA zone <code>Atlantic/Reykjavik</code>.</li>
+                        <li><strong>Portugal:</strong> the mainland follows WET/WEST; the Azores and Madeira use their own IANA zones (UTC−1 in winter in the Azores).</li>
+                        <li><strong>Spain:</strong> the mainland follows CET/CEST; the Canary Islands are one hour behind in summer.</li>
+                        <li><strong>Cyprus:</strong> runs on Eastern European Time, although its IANA zone is <code>Asia/Nicosia</code> — the name follows geography, not politics.</li>
+                        <li><strong>Turkey:</strong> UTC+3 year-round; does not follow the EU summer-time schedule. IANA zone <code>Europe/Istanbul</code>.</li>
+                        <li><strong>Belarus:</strong> UTC+3 year-round, no clock change. IANA zone <code>Europe/Minsk</code>.</li>
+                        <li><strong>Russia:</strong> Moscow is UTC+3 year-round (<code>Europe/Moscow</code>); the country spans multiple zones.</li>
                     </ul>
+                    <p>These countries can all be added with the + button. Where a country has more than one clock, the card shows its main business zone — the same simplification that keeps the homepage readable.</p>
                 </div>
             </section>
 
@@ -213,6 +235,26 @@
     </div>
 </section>
 
+
+            <!-- Change log -->
+            <section class="mb-8">
+                <h2 class="text-base font-bold text-base-content mb-2">Change log</h2>
+                <div class="text-sm leading-relaxed text-base-content/80 prose-block">
+                    <ul>
+                        <li>1 December 2026 — Corrected the New York and India columns in the business-hours table; documented reader-local-time convention; linked official EU summer-time sources; documented transition-weekend mechanics.</li>
+                        <li>18 November 2026 — Initial publication.</li>
+                    </ul>
+                    <p>We keep this log so you can see when the explanatory text changed. Runtime clock values come from your device and are not affected by editorial edits.</p>
+                </div>
+            </section>
+
+            <!-- Privacy -->
+            <section class="mb-8">
+                <h2 class="text-base font-bold text-base-content mb-2">Your data</h2>
+                <div class="text-sm leading-relaxed text-base-content/80 prose-block">
+                    <p>There is no account, no server-side storage and no analytics on this page. Your added clocks and theme choice are saved in your browser's localStorage and never leave your device. The page does load fonts and styles from public CDNs, so your browser makes ordinary requests to those providers, as it would on most websites.</p>
+                </div>
+            </section>
 
             <!-- 7. Maintainer -->
             <section id="maintainer" class="mt-10 p-5 bg-base-200 rounded-2xl border border-base-300 scroll-mt-6">
