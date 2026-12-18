@@ -245,6 +245,9 @@
                     <svg class="swap-on fill-current w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5.64,17l-.71.71a1,1,0,0,0,0,1.41,1,1,0,0,0,1.41,0l.71-.71A1,1,0,0,0,5.64,17ZM5,12a1,1,0,0,0-1-1H3a1,1,0,0,0,0,2H4A1,1,0,0,0,5,12Zm7-7a1,1,0,0,0,1-1V3a1,1,0,0,0-2,0V4A1,1,0,0,0,12,5ZM5.64,7.05a1,1,0,0,0,.7.29,1,1,0,0,0,.71-.29l.71-.71a1,1,0,0,0,-1.41-1.41l-.71.71A1,1,0,0,0,5.64,7.05ZM12,15a3,3,0,1,0,3-3A3,3,0,0,0,12,15Zm12.71,1.29a1,1,0,0,0-.71.29,1,1,0,0,0,0,1.41l.71.71a1,1,0,0,0,1.41,0,1,1,0,0,0,0-1.41ZM20,12a1,1,0,0,0-1-1H19a1,1,0,0,0,0,2h1A1,1,0,0,0,20,12ZM18.36,7.05a1,1,0,0,0-.7-.29,1,1,0,0,0-.71.29l-.71.71a1,1,0,1,0,1.41,1.41l.71-.71A1,1,0,0,0,18.36,7.05ZM12,9a1,1,0,0,0,1-1V7a1,1,0,0,0-2,0V8A1,1,0,0,0,12,9Z" /></svg>
                     <svg class="swap-off fill-current w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21.64,13a1,1,0,0,0-1.05-.14,8.05,8.05,0,0,1-3.37.73A8.15,8.15,0,0,1,9.08,5.49a8.59,8.59,0,0,1,.25-2A1,1,0,0,0,8,2.36,10.14,10.14,0,1,0,22,14.05,1,1,0,0,0,21.64,13Zm-9.5,6.69A8.14,8.14,0,0,1,7.08,5.22a10.14,10.14,0,0,0,9.56,15.7A8.12,8.12,0,0,1,12.14,19.73Z" /></svg>
                 </label>
+                <button id="resetClocksBtn" class="btn btn-circle btn-ghost btn-sm" aria-label="Restore default cards" title="Restore default cards">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 1 0 2.64-6.36M3 4v5h5" /></svg>
+                </button>
             </div>
         </div>
 
@@ -712,6 +715,7 @@
                 searchInp: document.getElementById('searchTzInput'),
                 selectTz: document.getElementById('tzSelect'),
                 addBtn: document.getElementById('addTzBtn'),
+                resetClocksBtn: document.getElementById('resetClocksBtn'),
                 toast: document.getElementById('toastContainer'),
                 toastMsg: document.getElementById('toastText')
             };
@@ -760,7 +764,7 @@
                     btn.addEventListener('click', (e) => {
                         const id = e.currentTarget.getAttribute('data-id');
                         state.clocks = state.clocks.filter(c => c.id !== id);
-                        try { localStorage.setItem('__user_clocks', JSON.stringify(state.clocks)); } catch(_) {}
+                        try { localStorage.setItem('__user_clocks_v2', JSON.stringify(state.clocks)); } catch(_) {}
                         renderClocks();
                         tick();
                         notify("Removed.");
@@ -812,11 +816,11 @@
                 if (!matched.length) nodes.selectTz.innerHTML = '<option disabled>No variations found</option>';
             }
             function saveClocks() {
-                try { localStorage.setItem('__user_clocks', JSON.stringify(state.clocks)); } catch(_) {}
+                try { localStorage.setItem('__user_clocks_v2', JSON.stringify(state.clocks)); } catch(_) {}
             }
             function bootstrap() {
                 initTheme();
-                const cached = localStorage.getItem('__user_clocks');
+                const cached = localStorage.getItem('__user_clocks_v2');
                 if (cached) {
                     try {
                         const parsed = JSON.parse(cached);
@@ -861,6 +865,13 @@
                     if (document.activeElement) document.activeElement.blur();
                     nodes.searchInp.value = '';
                     populateSelect();
+                });
+                nodes.resetClocksBtn.addEventListener('click', () => {
+                    state.clocks = JSON.parse(JSON.stringify(DEFAULT_CLOCKS));
+                    try { localStorage.removeItem('__user_clocks_v2'); } catch(_) {}
+                    renderClocks();
+                    tick();
+                    notify("Restored.");
                 });
             }
             if (document.readyState === 'loading') {
