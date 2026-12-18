@@ -8,7 +8,7 @@
     <title>Europe Time Now — Live Clocks for 47 European Countries</title>
     <meta name="author" content="Europe Time Maintainer Team">
     <meta name="copyright" content="Europe Time">
-    <meta name="date" content="2026-11-18">
+    <meta name="date" content="2026-12-18">
     <meta name="description" content="Europe time now for 47 countries — live clocks, automatic DST handling, color-coded business hours, and a Time Travel slider. Free, no signup.">
     <meta name="keywords" content="Europe time, Europe time now, Current Europe time, UK time, France time, Germany time, time zones Europe, live European clock, CET time">
     <link rel="canonical" href="https://www.europetime.net/" />
@@ -51,7 +51,7 @@
           "operatingSystem": "All",
           "browserRequirements": "Requires JavaScript",
           "datePublished": "2026-11-18",
-          "dateModified": "2026-11-18",
+          "dateModified": "2026-12-18",
           "inLanguage": "en-US",
           "keywords": "Europe time, Europe time now, current Europe time, Europe time converter, CET, GMT, EET, UK time, France time, Germany time",
           "featureList": [
@@ -147,6 +147,7 @@
             padding: 16px;
             background-color: #FFFFFF;
         }
+        [data-theme="night"] body { background-color: hsl(var(--b1)); }
 
         /* screen-reader only，仅给爬虫/读屏，视觉隐藏 */
         .sr-only {
@@ -705,7 +706,7 @@
                 { id: "france", city: "🇫🇷 France · 🇩🇪 Germany· 🇮🇹 Italy· 🇪🇸 Spain· 🇵🇱 Poland · 🇨🇿 Czechia·🇳🇱 Netherlands · 🇭🇺 Hungary · 🇦🇹 Austria· 🇸🇪 Sweden· 🇧🇪 Belgium", timezone: "Europe/Paris" },
                 { id: "eet", city: "🇷🇴 Romania · 🇧🇬 Bulgaria · 🇬🇷 Greece · 🇫🇮 Finland · 🇨🇾 Cyprus · 🇱🇻 Latvia · 🇪🇪 Estonia", timezone: "Europe/Bucharest" }
             ];
-            let state = { offset: 0, clocks: JSON.parse(JSON.stringify(DEFAULT_CLOCKS)), hasCustom: false };
+            let state = { offset: 0, clocks: JSON.parse(JSON.stringify(DEFAULT_CLOCKS)) };
             const nodes = {
                 grid: document.getElementById('clocksContainer'),
                 slider: document.getElementById('timeSlider'),
@@ -720,7 +721,8 @@
                 toastMsg: document.getElementById('toastText')
             };
             function initTheme() {
-                const saved = localStorage.getItem('__pref_theme') || CONFIG.themes.light;
+                let saved = CONFIG.themes.light;
+                try { saved = localStorage.getItem('__pref_theme') || saved; } catch(_) {}
                 document.documentElement.setAttribute('data-theme', saved);
                 nodes.themeBox.checked = (saved === CONFIG.themes.dark);
                 nodes.themeBox.addEventListener('change', () => {
@@ -741,6 +743,9 @@
                 return 'card_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
             }
             function renderClocks() {
+                state.clocks.forEach(c => {
+                    if (!c.id) c.id = 'custom_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+                });
                 nodes.grid.innerHTML = state.clocks.map(c => `
                     <div id="${getCardId(c)}" class="card clock-card shadow-md border border-base-300 ${c.isLocal ? 'bg-base-200' : 'bg-base-100'}" role="article" aria-label="Clock for ${c.city}">
                         <div class="card-body p-4 flex flex-col">
@@ -820,7 +825,8 @@
             }
             function bootstrap() {
                 initTheme();
-                const cached = localStorage.getItem('__user_clocks_v2');
+                let cached = null;
+                try { cached = localStorage.getItem('__user_clocks_v2'); } catch(_) {}
                 if (cached) {
                     try {
                         const parsed = JSON.parse(cached);
@@ -828,14 +834,17 @@
                             state.clocks = parsed.map(c => ({
                                 id: c.id, city: c.city, timezone: c.timezone || c.zone, isLocal: c.isLocal
                             }));
-                            state.hasCustom = true;
                         }
                     } catch(e){}
                 }
                 renderClocks();
                 populateSelect();
                 tick();
-                setInterval(tick, 60000);
+                function scheduleTick() {
+                    const ms = 60000 - (Date.now() % 60000);
+                    setTimeout(() => { tick(); scheduleTick(); }, ms);
+                }
+                scheduleTick();
                 document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
                 nodes.slider.addEventListener('input', (e) => {
                     state.offset = parseFloat(e.target.value);
